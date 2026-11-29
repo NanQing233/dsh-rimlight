@@ -5,7 +5,7 @@
 <p align="center">为 DeepSeek Harness 提供「思考时沿窗口边缘非线性流动的流星光带」的轻量美化插件。</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/dsh-rimlight"><img src="https://img.shields.io/npm/dt/dsh-rimlight?style=flat-square" alt="npm 下载量" height="20"></a>
+  <a href="https://www.npmjs.com/package/dsh-rimlight"><img src="https://img.shields.io/npm/dt/dsh-rimlight?style=flat-square&amp;logo=npm&amp;label=npm%20downloads" alt="npm 下载量" height="20"></a>
   <a href="https://polang233.github.io/dsh-plugin-index/zh/plugins/dsh-rimlight/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-rimlight.json&amp;style=flat-square" alt="开放插件市场" height="20"></a>
   <a href="https://awesome-dsh-plugin.com/zh/p/NanQing233/dsh-rimlight/"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="Awesome DSH Plugin" height="20"></a>
   <a href="https://dsh-plugin.org/plugins/nanqing233/dsh-rimlight"><img src="https://dsh-plugin.org/badges/listed.svg" alt="Listed on dsh-plugin.org" height="20"></a>

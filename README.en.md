@@ -5,7 +5,7 @@
 <p align="center">A lightweight cosmetic plugin that gives DeepSeek Harness a comet-like light band flowing non-linearly along the window edge while a turn is thinking.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/dsh-rimlight"><img src="https://img.shields.io/npm/dt/dsh-rimlight?style=flat-square" alt="npm downloads" height="20"></a>
+  <a href="https://www.npmjs.com/package/dsh-rimlight"><img src="https://img.shields.io/npm/dt/dsh-rimlight?style=flat-square&amp;logo=npm&amp;label=npm%20downloads" alt="npm downloads" height="20"></a>
   <a href="https://dshopen.org/plugins/dsh-rimlight/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fdsh-rimlight.json%3Flang%3Den" alt="Open Plugin Market" height="20"></a>
   <a href="https://awesome-dsh-plugin.com/p/NanQing233/dsh-rimlight/"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="Awesome DSH Plugin" height="20"></a>
   <a href="https://dsh-plugin.org/plugins/nanqing233/dsh-rimlight"><img src="https://dsh-plugin.org/badges/listed.svg" alt="Listed on dsh-plugin.org" height="20"></a>
