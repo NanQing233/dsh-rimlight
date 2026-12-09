@@ -48,7 +48,7 @@ While a conversation is thinking, a comet-like band appears on the rounded borde
 | **Flows while thinking** | While a turn runs, the band moves clockwise and non-linearly along the rounded border: the head is brightest, the tail drags a gradient behind it, and the band bends with the track as it passes a corner. |
 | **Several sessions at once** | Up to four bands, one per session. When a new band joins, all of them adjust speed together and settle on evenly spaced positions within four seconds. |
 | **Reversed while waiting** | A conversation waiting for your input turns the loop counter-clockwise; it goes back to clockwise once you reply, and the direction change is eased. |
-| **Colour per model** | Each band takes its colour from the model its conversation uses. Thirteen palettes ship (see below), and a fixed global palette can be chosen in the settings. |
+| **Colour per model** | Each band takes its colour from the model its conversation uses. Sixteen palettes ship (see below), and a fixed global palette can be chosen in the settings. |
 | **Edge glow** | A white highlight and a soft halo are layered on both sides of the band. |
 | **Light window adaptation** | On a bright client surface the band lightens its body and hands the contrast to a dark outline (about 3:1), so it keeps an edge on white; the dark surface is untouched. |
 | **Return flight** | When a conversation ends, its band flies to the matching target, laps it once, and fades out: the current conversation → the composer; a background conversation → its row in the sidebar; that row off screen → the workspace; sidebar collapsed → the expand button. |
@@ -70,13 +70,16 @@ The gradient runs tail → head. The table lists the solid stops (the tail start
 | `claude` | Claude | `#e07a4f` → `#b64f28` → `#ffeada` | — |
 | `zhipu` | GLM | `#7285ab` → `#bccce8` → `#f4f8ff` | — |
 | `gemini` | Gemini | `#34a853` → `#fbbc05` → `#ea4335` → `#ffffff` | Google's four colours |
-| `geminimuse` | Gemini Muse | `#5b2bd0` → `#a855f7` → `#e9c86a` → `#fff6dd` | Gold sparks; Gemini-only, toggled by `geminiMuse`, not in the dropdown |
+| `geminimuse` | Gemini Muse | `#5b2bd0` → `#a855f7` → `#e9c86a` → `#fff6dd` | Gold sparks; a Gemini palette option, switched by its own toggle in the settings |
 | `qwen` | Qwen | `#1d3fd6` → `#3f6bff` → `#dbe6ff` | — |
 | `grok` | Grok | `#141518` → `#c9ccd4` → `#ffffff` | — |
 | `minimax` | MiniMax | `#ff5fc0` → `#ff2d63` → `#ffdcec` | — |
 | `mimo` | MiMo | `#f6edc8` → `#fcf7e6` → `#fffefa` | — |
 | `meta` | Meta | `#2f7bff` → `#0866ff` → `#e2eeff` | — |
 | `nvidia` | NVIDIA | `#76b900` → `#a4e01f` → `#f4ffd9` | — |
+| `step` | Step | `#00d9c8` → `#3ff2e2` → `#c8fffa` | — |
+| `amazon` | Amazon | `#ff9901` → `#ffb84d` → `#fff3d9` | — |
+| `ling` | Ling | `#2f9df6` → `#5cb9ff` → `#dff2ff` | — |
 | `unknown` | Prism | Layered translucent whites | Dispersion, edge deformation |
 
 Model detection uses the model id and name first, and the provider only as a fallback. When nothing matches, **Prism** is used; another palette can be chosen in the settings.
@@ -130,14 +133,14 @@ Found under Plugins → Rimlight → Settings.
 | Sweep amplitude `sweep` | 0.62 | 0–0.95 | Speed breathing within one lap: `0` is constant speed; larger values slow the band down in corners and speed it up on straight edges. Changes ease in over 200 ms |
 | Edge glow `edgeGlow` | On | — | The highlight and halo on both sides of the band |
 | Auto colour by conversation model `modelColor` | On | — | When off, the global palette is used |
-| Global palette `theme` | — | 13 palettes | Shown only when auto colouring is off |
-| Palette for unknown models `unknownTheme` | Prism | 13 palettes | Used when the model name cannot be recognised |
+| Gemini model palette `geminiMuse` | Off | — | When on, Gemini uses the Gemini Muse black-purple gradient with gold sparks; off keeps Google's four brand colours. Shown only while auto colouring is on |
+| Show bands for subagent conversations `showSubagentBands` | On | — | When off, only ordinary conversations get a band; subagent (delegated) sessions are hidden |
+| Global palette `theme` | — | 16 palettes | Shown only when auto colouring is off |
+| Palette for unknown models `unknownTheme` | Prism | 16 palettes | Used when the model name cannot be recognised |
 
 ## Lab
 
 `lab/rimlight-lab.html` and `lab/rimlight-lab.js` form a standalone interactive lab: it loads this plugin's `client.js` directly and reuses the same track geometry and animation code, renders the effect over a replica of the client window, and lets you change parameters, switch palettes, and simulate several sessions, waiting for a reply, finishing the output and interrupting by hand.
-
-The preview in this README is captured from it. The lab speaks Chinese and English; the switch is in the top-right corner, next to the light/dark toggle.
 
 Run it locally from the repository root:
 

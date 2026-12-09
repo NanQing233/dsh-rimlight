@@ -49,6 +49,8 @@ window.__ModuleLoader__.load({
 					speedHint: "沿边框绕行的快慢：1 为默认基准，0.5 更慢、2 更快（范围 0.19–1.88）",
 					modelColor: "根据对话使用模型自动选择配色",
 					geminiMuse: "使用Gemini娘配色作为Gemini模型配色",
+					showSubagentBands: "显示子智能体会话的光带",
+					showSubagentBandsHint: "关闭后只为普通会话画光带，子智能体（子代理）的会话不再占用光带",
 					edgeGlow: "边缘泛光",
 					theme: "全局配色",
 					unknownTheme: "无法识别时使用的配色",
@@ -73,6 +75,8 @@ window.__ModuleLoader__.load({
 					speedHint: "How fast the band circles the frame: 1 is the default pace, 0.5 slower, 2 faster (0.19-1.88)",
 					modelColor: "Pick colours from the model each conversation uses",
 					geminiMuse: "Use the Gemini Muse palette for Gemini models",
+					showSubagentBands: "Show bands for subagent conversations",
+					showSubagentBandsHint: "When off, only ordinary conversations get a band; subagent sessions are skipped",
 					edgeGlow: "Edge glow",
 					theme: "Global palette",
 					unknownTheme: "Palette when the model is unknown",
@@ -608,6 +612,70 @@ const GHOST_LEAD_MS = 180;
 						["100%", "rgba(94,148,0,0)"],
 					],
 				},
+				// StepFun (阶跃星辰): the chart's neon cyan #00F5E7 is kept as the
+				// signature, but the body sits one step deeper so the 54% stop the
+				// eye actually reads does not blow out to white on the dark shell.
+				// Hue 177 stays clear of OpenAI's sage (158) and NVIDIA's green (82).
+				step: {
+					key: "step",
+					label: "Step",
+					stops: [
+						["0%", "rgba(0,217,200,0)"],
+						["22%", "rgba(0,217,200,0.40)"],
+						["54%", "#00d9c8"],
+						["80%", "#3ff2e2"],
+						["100%", "#c8fffa"],
+					],
+					core: "#eafffd",
+					glow: [
+						["0%", "rgba(230,255,252,0.92)"],
+						["45%", "rgba(0,217,200,0.48)"],
+						["100%", "rgba(0,190,175,0)"],
+					],
+				},
+				// Amazon (Nova): the chart's Amazon orange #FF9901, deepened a
+				// touch at the body so it does not read as Claude's terracotta
+				// (#E07A4F is redder and browner) or MiMo's pale yellow. The
+				// orange stays fully saturated, which is what separates it.
+				amazon: {
+					key: "amazon",
+					label: "Amazon",
+					stops: [
+						["0%", "rgba(255,153,1,0)"],
+						["22%", "rgba(255,153,1,0.40)"],
+						["54%", "#ff9901"],
+						["80%", "#ffb84d"],
+						["100%", "#fff3d9"],
+					],
+					core: "#fff6e3",
+					glow: [
+						["0%", "rgba(255,246,227,0.95)"],
+						["45%", "rgba(255,153,1,0.48)"],
+						["100%", "rgba(255,153,1,0)"],
+					],
+				},
+				// Ant Ling (蚂蚁灵光): the chart's sky blue #5CB9FF pressed one
+				// step deeper at the body. The sky hue (206) is kept from the
+				// chart; dropping the value separates it from the steel-blue
+				// GLM/Zhipu and slate Kimi ramps, which sit at the same hue but
+				// far less saturation.
+				ling: {
+					key: "ling",
+					label: "Ling",
+					stops: [
+						["0%", "rgba(47,157,246,0)"],
+						["22%", "rgba(47,157,246,0.42)"],
+						["54%", "#2f9df6"],
+						["80%", "#5cb9ff"],
+						["100%", "#dff2ff"],
+					],
+					core: "#eaf7ff",
+					glow: [
+						["0%", "rgba(234,247,255,0.92)"],
+						["45%", "rgba(47,157,246,0.48)"],
+						["100%", "rgba(47,157,246,0)"],
+					],
+				},
 				// Fallback: liquid glass. Almost transparent, with a bright
 				// refracted rim, chromatic dispersion and a shape that keeps
 				// deforming while it runs.
@@ -649,6 +717,9 @@ const GHOST_LEAD_MS = 180;
 				["grok", ["grok", "x-ai", "xai", "x.ai"]],
 				["zhipu", ["glm-", "glm4", "glm5", "chatglm", "zhipu", "\u667a\u8c31", "bigmodel", "z.ai"]],
 				["minimax", ["minimax", "abab", "\u6d77\u87ba", "hailuo", "mini-max"]],
+				["step", ["stepfun", "step-fun", "step-", "\u9636\u8dc3\u661f\u8fb0", "step3", "step-3", "step-2", "step-1"]],
+				["amazon", ["amazon", "nova-", "nova_", "nova-pro", "nova-lite", "nova-micro", "bedrock"]],
+				["ling", ["ant-ling", "antling", "ling-3", "ling3", "\u7075\u5149", "\u8682\u8681\u7075\u5149"]],
 				// Xiaomi MiMo. A bare "mimo" is avoided on purpose: MIMO is also
 				// a wireless term and several unrelated brands, so only the
 				// versioned ids and the vendor token count as evidence.
@@ -697,7 +768,7 @@ const GHOST_LEAD_MS = 180;
 			}
 
 			// Palette order and display names for the settings dropdowns.
-			const THEME_ORDER = ["deepseek", "kimi", "openai", "claude", "zhipu", "gemini", "qwen", "grok", "minimax", "mimo", "meta", "nvidia", "prism"];
+			const THEME_ORDER = ["deepseek", "kimi", "openai", "claude", "zhipu", "gemini", "qwen", "grok", "minimax", "mimo", "meta", "nvidia", "step", "amazon", "ling", "prism"];
 
 			/**
 			 * Which model a conversation is actually calling.
@@ -729,12 +800,18 @@ const GHOST_LEAD_MS = 180;
 						const running = s.running === true;
 						if (!running && !sel) continue;
 						const current = ((s.retainedBy && s.retainedBy.mainView) || 0) > 0;
+						// The session store marks delegated children with
+						// `origin: "subagent"` (and a `parentId`); carrying that as one
+						// more field keeps the selector a plain string while letting the
+						// overlay decide whether such a conversation gets a band.
+						const subagent = String(s.origin || "").toLowerCase() === "subagent" ? "1" : "0";
 						out += (out ? LIVE_SEP : "") + id + LIVE_SEP +
 							(running ? "1" : "0") + LIVE_SEP +
 							(current ? "1" : "0") + LIVE_SEP +
 							String((sel && sel.model) || "") + LIVE_SEP +
 							String((sel && sel.provider) || "") + LIVE_SEP +
-							String((vals && vals.title) || "").replace(/[\r\n\t\u0001]/g, " ");
+							String((vals && vals.title) || "").replace(/[\r\n\t\u0001]/g, " ") + LIVE_SEP +
+							subagent;
 					}
 				} catch (e) {
 					out = "";
@@ -746,7 +823,7 @@ const GHOST_LEAD_MS = 180;
 				const rows = [];
 				if (!raw) return rows;
 				const parts = String(raw).split(LIVE_SEP);
-				for (let i = 0; i + 5 < parts.length; i += 6) {
+				for (let i = 0; i + 6 < parts.length; i += 7) {
 					rows.push({
 						id: parts[i],
 						running: parts[i + 1] === "1",
@@ -754,9 +831,45 @@ const GHOST_LEAD_MS = 180;
 						modelId: parts[i + 3],
 						providerId: parts[i + 4],
 						title: parts[i + 5],
+						subagent: parts[i + 6] === "1",
 					});
 				}
 				return rows;
+			}
+
+			// Delegated children are still sessions, so hiding them is a filter
+			// over the same rows - the main conversation and its plain siblings
+			// keep their bands, and nothing else changes.
+			function filterSubagentRows(rows, showSubagentBands) {
+				const list = rows || [];
+				if (showSubagentBands) return list;
+				return list.filter(function (row) { return !(row && row.subagent); });
+			}
+
+			// One band per thinking conversation, in a stable order, so band i
+			// and its ghost always name the same session. The status store can
+			// name sessions the model projection skipped, so it is merged in -
+			// but a hidden subagent must not sneak back in through it.
+			function collectRunningIds(liveRows, statusRunningRaw, subagentIds, showSubagentBands) {
+				const ids = [];
+				const seen = {};
+				const add = function (id) {
+					const key = String(id || "");
+					if (!key || seen[key]) return;
+					seen[key] = true;
+					ids.push(key);
+				};
+				const rows = filterSubagentRows(liveRows, showSubagentBands);
+				for (let i = 0; i < rows.length; i++) {
+					if (rows[i] && rows[i].running) add(rows[i].id);
+				}
+				const fromStatus = String(statusRunningRaw || "").split("|");
+				for (let i = 0; i < fromStatus.length; i++) {
+					if (!showSubagentBands && subagentIds && subagentIds[fromStatus[i]]) continue;
+					add(fromStatus[i]);
+				}
+				ids.sort();
+				return ids;
 			}
 
 			// Tiny observable shared between the invisible model-seat occupant and
@@ -914,6 +1027,7 @@ const GHOST_LEAD_MS = 180;
 			const selectSweep = fieldNumber("sweep");
 			const selectModelColor = fieldBoolean("modelColor");
 			const selectGeminiMuse = fieldBoolean("geminiMuse");
+			const selectShowSubagentBands = fieldBoolean("showSubagentBands");
 			const selectEdgeGlow = fieldBoolean("edgeGlow");
 			function fieldText(name) {
 				return function (value) {
@@ -3366,7 +3480,7 @@ function returnPath(from, ring) {
 			// buttons scattered through the form, so instead: one skeleton for
 			// every row (title line, control, hint) and a single reset in the
 			// action row beside Save, which clears every override at once.
-			const SETTING_KEYS = ["trailLength", "thickness", "sweep", "speed", "modelColor", "geminiMuse", "edgeGlow", "theme", "unknownTheme"];
+			const SETTING_KEYS = ["trailLength", "thickness", "sweep", "speed", "modelColor", "geminiMuse", "showSubagentBands", "edgeGlow", "theme", "unknownTheme"];
 
 			function MarqueeSettings(props) {
 				const t = useUiStrings();
@@ -3497,6 +3611,7 @@ function returnPath(from, ring) {
 					numberRow("sweep", t("sweep"), t("sweepHint")),
 					numberRow("speed", t("speed"), t("speedHint")),
 					switchRow("modelColor", t("modelColor")),
+					switchRow("showSubagentBands", t("showSubagentBands"), t("showSubagentBandsHint")),
 					switchRow("edgeGlow", t("edgeGlow")),
 					!modelColorOff ? switchRow("geminiMuse", t("geminiMuse"), null, false) : null,
 					modelColorOff ? selectRow("theme", t("theme")) : null,
@@ -3593,7 +3708,17 @@ function returnPath(from, ring) {
 				//      that do not project it);
 				//   3. the palette's own default.
 				const liveRaw = props.useSessions ? props.useSessions(selectLiveModels) : "";
-				const liveRows = parseLiveModels(liveRaw);
+				const allLiveRows = parseLiveModels(liveRaw);
+				// Which rows are delegated children, by id. Kept even when they are
+				// hidden: the status store can name the same sessions, and it must
+				// not smuggle a hidden subagent back in as a band.
+				const subagentIds = {};
+				for (let i = 0; i < allLiveRows.length; i++) {
+					if (allLiveRows[i].subagent) subagentIds[allLiveRows[i].id] = true;
+				}
+				const showSubagentCfg = useForm ? useForm(selectShowSubagentBands) : null;
+				const showSubagentBands = showSubagentCfg === null || showSubagentCfg === void 0 ? true : showSubagentCfg === true;
+				const liveRows = filterSubagentRows(allLiveRows, showSubagentBands);
 				const modelInfo = useModelInfo();
 				// Which conversation should decide the palette: the only one that is
 				// thinking, else the one on screen. A single thinking session is the
@@ -3627,22 +3752,7 @@ function returnPath(from, ring) {
 
 				// One band per thinking conversation, in a stable order, so band i
 				// and its ghost always name the same session.
-				const runningIds = [];
-				(function () {
-					const seen = {};
-					const add = (id) => {
-						const key = String(id || "");
-						if (!key || seen[key]) return;
-						seen[key] = true;
-						runningIds.push(key);
-					};
-					for (let i = 0; i < liveRows.length; i++) {
-						if (liveRows[i].running) add(liveRows[i].id);
-					}
-					const fromStatus = statusRunningRaw.split("|");
-					for (let i = 0; i < fromStatus.length; i++) add(fromStatus[i]);
-					runningIds.sort();
-				})();
+				const runningIds = collectRunningIds(liveRows, statusRunningRaw, subagentIds, showSubagentBands);
 				const liveCount = runningIds.length;
 				const [stream, setStream] = useState(null);
 				// TEMP probe: what does the last flow item look like while writing?
@@ -4228,6 +4338,7 @@ function returnPath(from, ring) {
 							// what happened to the edge glow switch when it came back).
 							settingsBooleanField("edgeGlow"),
 							settingsBooleanField("geminiMuse"),
+							settingsBooleanField("showSubagentBands"),
 							settingsText("theme"),
 							settingsText("unknownTheme"),
 						]);
@@ -4240,6 +4351,7 @@ function returnPath(from, ring) {
 							modelColor: form.field("modelColor"),
 							edgeGlow: form.field("edgeGlow"),
 							geminiMuse: form.field("geminiMuse"),
+							showSubagentBands: form.field("showSubagentBands"),
 							theme: form.field("theme"),
 							unknownTheme: form.field("unknownTheme"),
 						}));
@@ -4376,6 +4488,9 @@ buildTrack: buildTrack,
 				CHROME_H: CHROME_H,
 				CHROME_FEATHER: CHROME_FEATHER,
 							wrapCenter: wrapCenter,
+				parseLiveModels: parseLiveModels,
+				filterSubagentRows: filterSubagentRows,
+				collectRunningIds: collectRunningIds,
 };
 		} catch (err) {
 			// Degrade to an inert plugin instead of taking the client boot down.

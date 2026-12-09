@@ -24,6 +24,10 @@ const Config = z.object({
 	// (black-purple ramp, champagne-gold head, gold sparks) from the
 	// "Gemini娘" character sheet. Off keeps the Google brand four colours.
 	geminiMuse: z.boolean().default(false).volatile(),
+	// Delegated children (subagents) run their own sessions; by default they
+	// get their own band like any other running conversation. Off keeps only
+	// the ordinary conversations - the main one and its plain siblings.
+	showSubagentBands: z.boolean().default(true).volatile(),
 	edgeGlow: z.boolean().default(true).volatile(),
 	theme: z.string().default("").volatile(),
 	unknownTheme: z.string().default("prism").volatile(),

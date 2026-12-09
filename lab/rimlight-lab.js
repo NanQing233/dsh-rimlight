@@ -513,7 +513,7 @@ var settles = {};
 	var themeEl = document.getElementById("theme");
 	// Same order and the same names the plugin's own settings panel shows, so the
 	// lab cannot disagree with the app about which palette is which.
-	var themeOrder = ["deepseek", "kimi", "openai", "claude", "zhipu", "gemini", "geminimuse", "qwen", "grok", "minimax", "mimo", "meta", "nvidia", "unknown"];
+	var themeOrder = ["deepseek", "kimi", "openai", "claude", "zhipu", "gemini", "geminimuse", "qwen", "grok", "minimax", "mimo", "meta", "nvidia", "step", "amazon", "ling", "unknown"];
 	themeKeys = themeOrder.filter(function (k) { return !!M.THEMES[k]; })
 		.concat(themeKeys.filter(function (k) { return themeOrder.indexOf(k) < 0; }));
 	themeKeys.forEach(function (k) {
